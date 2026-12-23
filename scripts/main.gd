@@ -50,6 +50,10 @@ func _show_result(session: GameSession, exposed: bool) -> void:
 	%ResultSpeedValue.text = "%.1f 打/秒" % session.keys_per_second()
 	%ResultAccuracyValue.text = "%.1f %%" % (session.accuracy() * 100.0)
 	%ResultMaxComboValue.text = str(session.max_combo)
+	var pachinko: Array[int] = _game.pachinko_results()
+	%ResultSpinsValue.text = "%d 回" % pachinko[0]
+	%ResultJackpotsValue.text = "%d 回" % pachinko[1]
+	%ResultPaidValue.text = "%d 玉" % pachinko[2]
 	%RetryButton.grab_focus()
 
 

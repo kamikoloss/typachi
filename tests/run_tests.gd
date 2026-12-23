@@ -4,6 +4,7 @@ extends SceneTree
 const TypingMatcher := preload("res://scripts/typing_matcher.gd")
 const GameSession := preload("res://scripts/game_session.gd")
 const PromptLibrary := preload("res://scripts/prompt_library.gd")
+const PachinkoMachine := preload("res://scripts/pachinko_machine.gd")
 const RomajiTable := preload("res://scripts/romaji_table.gd")
 
 var _checks := 0
@@ -17,6 +18,8 @@ func _init() -> void:
 	_test_prompts()
 	_test_pick()
 	_test_session()
+	_test_pachinko_flow()
+	_test_pachinko_odds()
 	print("%d checks, %d failures" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -127,3 +130,74 @@ func _test_session() -> void:
 	for i in 100:
 		session.type_character("x")
 	_check(session.is_over and exposed[0] and session.missed_keys == 25, "疑惑度が最大でゲームオーバー")
+
+
+## 右打ち中は必ず入賞するものとして、条件を満たすまで台を進める。
+func _run_machine(machine: PachinkoMachine, until: Callable) -> void:
+	for i in 10_000_000:
+		if until.call():
+			return
+		if machine.attacker_open():
+			machine.enter_attacker()
+			machine.advance(0.01)
+			continue
+		if machine.holds.is_empty() and not machine.in_bonus():
+			if machine.in_rush:
+				machine.enter_chucker()
+			else:
+				machine.enter_start()
+		machine.advance(10.0)
+	_check(false, "台の進行が止まらない")
+
+
+func _test_pachinko_flow() -> void:
+	var machine := PachinkoMachine.new(1)
+	for i in 6:
+		machine.enter_start()
+	_check(machine.holds.size() == PachinkoMachine.MAX_HOLDS, "保留は 4 個まで")
+	_check(machine.total_paid == 6 * PachinkoMachine.PRIZE_START, "保留が満タンでも賞球は出る")
+	machine.pass_gate()
+	_check(not machine.chucker_open(), "通常時は電チューが開かない")
+
+	machine.holds.assign([PachinkoMachine.NORMAL_ODDS])
+	machine.advance(0.01)
+	_check(not machine.is_hit, "1/99 を外れた乱数ははずれ")
+	_run_machine(machine, func() -> bool: return machine.phase == PachinkoMachine.Phase.IDLE)
+	machine.holds.assign([0.0])
+	machine.advance(0.01)
+	_check(machine.is_hit and machine.digits.count(machine.digits[0]) == 3, "当たりは図柄がそろう")
+	machine.advance(99.0)
+	machine.advance(99.0)
+	_check(machine.in_bonus() and machine.aims_right(), "大当りで右打ちになる")
+	var paid := machine.total_paid
+	_run_machine(machine, func() -> bool: return machine.in_rush)
+	var full := PachinkoMachine.ROUNDS * PachinkoMachine.COUNT_PER_ROUND * PachinkoMachine.PRIZE_ATTACKER
+	_check(machine.total_paid - paid == full, "全ラウンド分の出玉")
+	machine.pass_gate()
+	_check(machine.chucker_open(), "RUSH 中はスルー通過で電チューが開く")
+
+	for i in PachinkoMachine.RUSH_SPINS:
+		_check(machine.in_rush, "RUSH は規定回転まで続く")
+		machine.holds.assign([0.999])
+		for step in 3:
+			machine.advance(99.0)
+	_check(not machine.in_rush and machine.phase == PachinkoMachine.Phase.IDLE, "規定回転はずれると RUSH 終了")
+
+
+func _test_pachinko_odds() -> void:
+	var machine := PachinkoMachine.new(7)
+	var normal_spins := 0
+	var first_hits := 0
+	var continued := 0
+	while first_hits < 3000:
+		var before := machine.total_spins
+		_run_machine(machine, func() -> bool: return machine.in_bonus())
+		normal_spins += machine.total_spins - before
+		first_hits += 1
+		_run_machine(machine, func() -> bool: return machine.phase == PachinkoMachine.Phase.IDLE and not machine.in_rush)
+		continued += machine.chain - 1
+	var odds := float(normal_spins) / first_hits
+	var rate := float(continued) / (continued + first_hits)
+	print("初当り 1/%.1f、継続率 %.1f %%" % [odds, rate * 100.0])
+	_check(absf(odds - 99.0) < 6.0, "初当りは約 1/99")
+	_check(absf(rate - PachinkoMachine.CONTINUE_RATE) < 0.02, "継続率は約 75%")
