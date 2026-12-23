@@ -5,6 +5,7 @@ signal finished(session: GameSession, exposed: bool)
 signal aborted
 
 const GameSession := preload("res://scripts/game_session.gd")
+const PachinkoMachine := preload("res://scripts/pachinko_machine.gd")
 
 ## 質問を読むための猶予。先に打ち始めたらその時点で計測を始める。
 const READING_SECONDS := 1.5
@@ -23,6 +24,7 @@ var _reading_left := 0.0
 var _transition_left := 0.0
 var _exposed := false
 var _shake_tween: Tween
+var _pachinko_before: Array[int] = [0, 0, 0]
 
 @onready var _content: Control = %Content
 @onready var _answer_panel: Control = %AnswerPanel
@@ -37,7 +39,22 @@ func start(prompts: Array) -> void:
 	session.ended.connect(_on_ended)
 	_exposed = false
 	_transition_left = 0.0
+	%Pachinko.clear_balls()
+	_pachinko_before = _pachinko_totals()
 	_show_next_prompt()
+
+
+## このプレイでの [回転数, 大当り, 出玉]。
+func pachinko_results() -> Array[int]:
+	var totals := _pachinko_totals()
+	for i in totals.size():
+		totals[i] -= _pachinko_before[i]
+	return totals
+
+
+func _pachinko_totals() -> Array[int]:
+	var machine: PachinkoMachine = %Pachinko.machine
+	return [machine.total_spins, machine.total_jackpots, machine.total_paid]
 
 
 func _process(delta: float) -> void:
@@ -166,6 +183,7 @@ func _set_status(text: String, color: Color) -> void:
 
 
 func _on_key_accepted() -> void:
+	%Pachinko.launch()
 	%KeySound.play()
 
 

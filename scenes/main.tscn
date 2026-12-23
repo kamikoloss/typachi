@@ -3,6 +3,7 @@
 [ext_resource type="Theme" path="res://theme.tres" id="theme"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="main"]
 [ext_resource type="Script" path="res://scripts/game_screen.gd" id="game"]
+[ext_resource type="PackedScene" path="res://scenes/pachinko.tscn" id="pachinko"]
 [ext_resource type="FontVariation" path="res://fonts/bold.tres" id="bold"]
 [ext_resource type="AudioStream" path="res://sounds/key.wav" id="key"]
 [ext_resource type="AudioStream" path="res://sounds/miss.wav" id="miss"]
@@ -128,7 +129,8 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
 horizontal_alignment = 1
-text = "打ち間違いと時間切れで疑惑度が上がり、100% になると正体がバレます。\nプレイ中は Esc でタイトルに戻ります。"
+text = "打ち間違いと時間切れで疑惑度が上がり、100% になると正体がバレます。
+正しく打つたびに、右の妄想パチンコへ玉が 1 つ飛びます。\nプレイ中は Esc でタイトルに戻ります。"
 
 [node name="Gap" type="Control" parent="Title/Box"]
 custom_minimum_size = Vector2(0, 16)
@@ -189,12 +191,13 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_right = -564.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 40
-theme_override_constants/margin_top = 40
-theme_override_constants/margin_right = 40
-theme_override_constants/margin_bottom = 40
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 24
 
 [node name="Box" type="VBoxContainer" parent="Game/Content"]
 layout_mode = 2
@@ -224,7 +227,7 @@ text = "質問"
 [node name="ProgressValue" type="Label" parent="Game/Content/Box/Header"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(90, 0)
+custom_minimum_size = Vector2(72, 0)
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 24
 text = "0"
@@ -238,7 +241,7 @@ text = "スコア"
 [node name="ScoreValue" type="Label" parent="Game/Content/Box/Header"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(110, 0)
+custom_minimum_size = Vector2(88, 0)
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 24
 text = "0"
@@ -252,7 +255,7 @@ text = "コンボ"
 [node name="ComboValue" type="Label" parent="Game/Content/Box/Header"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(110, 0)
+custom_minimum_size = Vector2(88, 0)
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 24
 text = "0"
@@ -275,7 +278,7 @@ theme_override_styles/panel = SubResource("bubble")
 [node name="UserText" type="Label" parent="Game/Content/Box/Body/Chat/UserBubble"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 21
 text = "質問"
 
 [node name="AnswerPanel" type="PanelContainer" parent="Game/Content/Box/Body/Chat"]
@@ -299,7 +302,7 @@ unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 84)
 theme_override_fonts/font = ExtResource("bold")
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 26
 autowrap_mode = 3
 text = "回答"
 
@@ -317,7 +320,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/normal_font_size = 30
+theme_override_font_sizes/normal_font_size = 26
 fit_content = true
 scroll_active = false
 
@@ -345,31 +348,39 @@ theme_override_font_sizes/font_size = 18
 horizontal_alignment = 2
 text = "0.0 秒"
 
-[node name="Side" type="PanelContainer" parent="Game/Content/Box/Body"]
-custom_minimum_size = Vector2(270, 0)
+[node name="Status" type="PanelContainer" parent="Game/Content/Box/Body/Chat"]
 layout_mode = 2
 theme_override_styles/panel = SubResource("panel")
 
-[node name="Box" type="VBoxContainer" parent="Game/Content/Box/Body/Side"]
+[node name="Box" type="HBoxContainer" parent="Game/Content/Box/Body/Chat/Status"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 32
 
-[node name="SuspicionCaption" type="Label" parent="Game/Content/Box/Body/Side/Box"]
+[node name="Suspicion" type="VBoxContainer" parent="Game/Content/Box/Body/Chat/Status/Box"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Row" type="HBoxContainer" parent="Game/Content/Box/Body/Chat/Status/Box/Suspicion"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="SuspicionCaption" type="Label" parent="Game/Content/Box/Body/Chat/Status/Box/Suspicion/Row"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
 text = "疑惑度"
 
-[node name="SuspicionValue" type="Label" parent="Game/Content/Box/Body/Side/Box"]
+[node name="SuspicionValue" type="Label" parent="Game/Content/Box/Body/Chat/Status/Box/Suspicion/Row"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("bold")
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 28
 text = "0 %"
 
-[node name="SuspicionBar" type="ProgressBar" parent="Game/Content/Box/Body/Side/Box"]
+[node name="SuspicionBar" type="ProgressBar" parent="Game/Content/Box/Body/Chat/Status/Box/Suspicion"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 theme_override_styles/background = SubResource("bar_bg")
 theme_override_styles/fill = SubResource("bar_fill")
@@ -377,41 +388,60 @@ max_value = 100.0
 step = 0.001
 show_percentage = false
 
-[node name="SuspicionComment" type="Label" parent="Game/Content/Box/Body/Side/Box"]
+[node name="SuspicionComment" type="Label" parent="Game/Content/Box/Body/Chat/Status/Box/Suspicion"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = ""
 
-[node name="Gap" type="Control" parent="Game/Content/Box/Body/Side/Box"]
+[node name="Speed" type="VBoxContainer" parent="Game/Content/Box/Body/Chat/Status/Box"]
+custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
-size_flags_vertical = 3
 
-[node name="SpeedCaption" type="Label" parent="Game/Content/Box/Body/Side/Box"]
+[node name="SpeedCaption" type="Label" parent="Game/Content/Box/Body/Chat/Status/Box/Speed"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
 text = "生成速度"
 
-[node name="SpeedValue" type="Label" parent="Game/Content/Box/Body/Side/Box"]
+[node name="SpeedValue" type="Label" parent="Game/Content/Box/Body/Chat/Status/Box/Speed"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("bold")
-theme_override_font_sizes/font_size = 24
-text = "0.0 打/秒"
+theme_override_font_sizes/font_size = 22
+text = "0"
 
-[node name="AccuracyCaption" type="Label" parent="Game/Content/Box/Body/Side/Box"]
+[node name="Accuracy" type="VBoxContainer" parent="Game/Content/Box/Body/Chat/Status/Box"]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+
+[node name="AccuracyCaption" type="Label" parent="Game/Content/Box/Body/Chat/Status/Box/Accuracy"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
 text = "正確率"
 
-[node name="AccuracyValue" type="Label" parent="Game/Content/Box/Body/Side/Box"]
+[node name="AccuracyValue" type="Label" parent="Game/Content/Box/Body/Chat/Status/Box/Accuracy"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("bold")
-theme_override_font_sizes/font_size = 24
-text = "0 %"
+theme_override_font_sizes/font_size = 22
+text = "0"
+
+[node name="Pachinko" parent="Game" instance=ExtResource("pachinko")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -552.0
+offset_top = -352.0
+offset_right = -12.0
+offset_bottom = 348.0
+grow_horizontal = 0
+grow_vertical = 2
 
 [node name="KeySound" type="AudioStreamPlayer" parent="Game"]
 unique_name_in_owner = true
@@ -538,6 +568,48 @@ layout_mode = 2
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 24
 horizontal_alignment = 2
+text = "0"
+
+[node name="SpinsCaption" type="Label" parent="Result/Box/Stats"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
+text = "パチンコ回転数"
+
+[node name="ResultSpinsValue" type="Label" parent="Result/Box/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 24
+text = "0"
+
+[node name="JackpotsCaption" type="Label" parent="Result/Box/Stats"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
+text = "大当り"
+
+[node name="ResultJackpotsValue" type="Label" parent="Result/Box/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 24
+text = "0"
+
+[node name="PaidCaption" type="Label" parent="Result/Box/Stats"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
+text = "出玉"
+
+[node name="ResultPaidValue" type="Label" parent="Result/Box/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 24
 text = "0"
 
 [node name="Buttons" type="VBoxContainer" parent="Result/Box"]
