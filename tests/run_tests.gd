@@ -1,0 +1,129 @@
+extends SceneTree
+## 実行: godot --headless --path . -s tests/run_tests.gd
+
+const TypingMatcher := preload("res://scripts/typing_matcher.gd")
+const GameSession := preload("res://scripts/game_session.gd")
+const PromptLibrary := preload("res://scripts/prompt_library.gd")
+const RomajiTable := preload("res://scripts/romaji_table.gd")
+
+var _checks := 0
+var _failures := 0
+
+
+func _init() -> void:
+	_test_accepted_spellings()
+	_test_rejected_spellings()
+	_test_guide()
+	_test_prompts()
+	_test_pick()
+	_test_session()
+	print("%d checks, %d failures" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _check(condition: bool, message: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures += 1
+		printerr("FAIL: " + message)
+
+
+func _types(reading: String, keys: String) -> bool:
+	var matcher := TypingMatcher.new(reading)
+	for key in keys:
+		if not matcher.input(key):
+			return false
+	return matcher.finished
+
+
+func _test_accepted_spellings() -> void:
+	var cases := {
+		"し": ["shi", "si", "ci"],
+		"しゃ": ["sha", "sya", "shixya", "silya"],
+		"じょ": ["jo", "zyo", "jyo", "jixyo"],
+		"っち": ["cchi", "tti", "tchi", "xtuti", "ltsuchi"],
+		"しゅっしゃ": ["shussha", "syussya", "shuxtusya"],
+		"かんい": ["kanni", "kaxni"],
+		"かんたん": ["kantann", "kanntann", "kantaxn"],
+		"こんにちは": ["konnnichiha", "konnnitiha", "koxnnitiha"],
+		"ほんや": ["honnya"],
+		"ん。": ["n.", "nn."],
+		"AIです。": ["aidesu.", "AIdesu."],
+		"ふぁ": ["fa", "fuxa", "hula"],
+		"Hi, I'm.": ["hi, i'm.", "Hi, I'm."],
+	}
+	for reading: String in cases:
+		for keys: String in cases[reading]:
+			_check(_types(reading, keys), "%s を %s で打てる" % [reading, keys])
+
+
+func _test_rejected_spellings() -> void:
+	var cases := {
+		"かんい": "kani", "かんたん": "kantan", "ほんや": "honya",
+		"こんにちは": "konnichiha", "し": "su", "かった": "kata",
+	}
+	for reading: String in cases:
+		_check(not _types(reading, cases[reading]), "%s は %s では打てない" % [reading, cases[reading]])
+	var matcher := TypingMatcher.new("か")
+	matcher.input("k")
+	_check(not matcher.input("x") and matcher.remaining() == "a", "ミスで進行状況が変わらない")
+
+
+func _test_guide() -> void:
+	var matcher := TypingMatcher.new("しんぶん")
+	_check(matcher.remaining() == "shinbunn", "お手本の初期表示")
+	matcher.input("s")
+	matcher.input("i")
+	_check(matcher.typed == "si" and matcher.remaining() == "nbunn", "打ち方に合わせてお手本が変わる")
+	_check(matcher.reading_position() == 1, "かなの進み")
+	matcher = TypingMatcher.new("AIです")
+	matcher.input("a")
+	_check(matcher.typed == "A", "打った文字はお手本の大文字で表示する")
+
+
+func _test_prompts() -> void:
+	for prompt: Dictionary in PromptLibrary.load_all():
+		var reading: String = prompt["reading"]
+		for pos in reading.length():
+			_check(
+				not RomajiTable.candidates(reading, pos).is_empty(),
+				"打てない文字「%s」: %s" % [reading[pos], reading]
+			)
+		_check(_types(reading, TypingMatcher.new(reading).remaining()), "お手本どおりに打てる: " + reading)
+
+
+func _test_pick() -> void:
+	var all := PromptLibrary.load_all()
+	for languages: Array in [["ja", "en"], ["ja"], ["en"]]:
+		var picked := PromptLibrary.pick(all, languages, 9)
+		_check(picked.size() == 9 and not picked.has(null), "9問選ばれる")
+		var levels := picked.map(func(prompt: Dictionary) -> int: return int(prompt["level"]))
+		_check(levels == [1, 1, 1, 2, 2, 2, 3, 3, 3], "易しい順に並ぶ")
+		var used := {}
+		for prompt: Dictionary in picked:
+			used[prompt["text"]] = true
+			_check(prompt["language"] in languages, "選んだ言語だけが出る")
+		_check(used.size() == 9, "同じ質問が重複しない")
+
+
+func _test_session() -> void:
+	var prompts := [{"reading": "あ"}, {"reading": "い"}]
+	var session := GameSession.new(prompts)
+	session.next_prompt()
+	session.type_character("x")
+	_check(session.suspicion == GameSession.SUSPICION_PER_MISS and session.combo == 0, "ミスで疑惑度が上がる")
+	session.type_character("a")
+	_check(session.completed_answers == 1 and session.suspicion == 0.0, "答え終えると疑惑度が下がる")
+	_check(is_equal_approx(session.accuracy(), 0.5), "正確率")
+	session.next_prompt()
+	session.advance(999.0)
+	_check(session.suspicion == GameSession.SUSPICION_PER_TIMEOUT, "時間切れで疑惑度が上がる")
+	_check(not session.next_prompt() and session.is_over, "質問が尽きたら終わる")
+
+	var exposed := [false]
+	session = GameSession.new(prompts)
+	session.ended.connect(func(value: bool) -> void: exposed[0] = value)
+	session.next_prompt()
+	for i in 100:
+		session.type_character("x")
+	_check(session.is_over and exposed[0] and session.missed_keys == 25, "疑惑度が最大でゲームオーバー")
