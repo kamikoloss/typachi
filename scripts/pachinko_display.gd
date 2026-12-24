@@ -110,6 +110,8 @@ func _draw_digit(digit: int, at: Vector2, moving: bool) -> void:
 
 func _draw_reach() -> void:
 	if not _is_reaching():
+		if machine.phase == Machine.Phase.SPIN and machine.is_foretold:
+			_text("先バレ!", Vector2(size.x / 2.0, 34), 28, Color("fde047"), 10)
 		return
 	var pulse := 1.0 + 0.08 * sin(_time * 14.0)
 	_text("リーチ!", Vector2(size.x / 2.0, 34), int(28 * pulse), Color("fde047"), 10)
@@ -156,7 +158,10 @@ func _draw_holds() -> void:
 		var at := Vector2(size.x / 2.0 + (i - 1.5) * 26.0, size.y - 12)
 		draw_circle(at, 7.0, Color(1, 1, 1, 0.15), true, -1.0, true)
 		if i < machine.holds.size():
-			draw_circle(at, 6.0, Color("f0abfc"), true, -1.0, true)
+			var foretold := machine.holds[i].foretold
+			if foretold:
+				draw_circle(at, 10.0 + 1.5 * sin(_time * 8.0), Color("fde047"), true, -1.0, true)
+			draw_circle(at, 8.0 if foretold else 6.0, Color("ef4444") if foretold else Color("f0abfc"), true, -1.0, true)
 			draw_circle(at + Vector2(-2, -2), 1.8, Color.WHITE, true, -1.0, true)
 
 

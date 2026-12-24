@@ -2,6 +2,8 @@ extends Control
 ## 右画面のパチンコ台。盤面の入賞を抽選につなぎ、データ表示器を更新する。
 ## 台の状態 (回転数、保留、RUSH) はプレイをまたいで残る。
 
+signal foretold
+
 const Machine := preload("res://scripts/pachinko_machine.gd")
 
 const RESULT_SECONDS := 3.5
@@ -19,6 +21,7 @@ func _ready() -> void:
 	_board.pocket_entered.connect(machine.enter_pocket)
 	_board.gate_passed.connect(machine.pass_gate)
 	_board.attacker_entered.connect(_on_attacker_entered)
+	machine.foretold.connect(_on_foretold)
 	machine.reach_started.connect(func() -> void: %ReachSound.play())
 	machine.jackpot_started.connect(func() -> void: %JackpotSound.play())
 	machine.rush_ended.connect(func() -> void: _display.result_left = RESULT_SECONDS)
@@ -66,6 +69,11 @@ func _update_running() -> void:
 func _on_start_entered() -> void:
 	%StartSound.play()
 	machine.enter_start()
+
+
+func _on_foretold() -> void:
+	%ForetellSound.play()
+	foretold.emit()
 
 
 func _on_attacker_entered() -> void:
