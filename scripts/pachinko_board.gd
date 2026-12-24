@@ -192,6 +192,8 @@ func _build_walls() -> void:
 	for cup: Rect2 in [Layout.START] + Layout.POCKETS:
 		_add_segment(body, cup.position + Vector2(-1, 0), Vector2(cup.position.x - 1, cup.end.y))
 		_add_segment(body, Vector2(cup.end.x + 1, cup.position.y), cup.end + Vector2(1, 0))
+	for line: Array in Layout.rolling_lines():
+		_add_segment(body, line[0], line[1])
 	_attacker_door = _add_door(body, Layout.ATTACKER_X)
 	_chucker_door = _add_door(body, Layout.CHUCKER_X)
 

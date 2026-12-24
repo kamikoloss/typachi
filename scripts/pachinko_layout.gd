@@ -20,8 +20,8 @@ const WINDMILL := Vector2(97, 398)
 
 ## 液晶を囲むセンター役物。
 const CENTER_FRAME: PackedVector2Array = [
-	Vector2(128, 175), Vector2(150, 142), Vector2(200, 121), Vector2(273, 112),
-	Vector2(346, 121), Vector2(396, 142), Vector2(418, 175), Vector2(418, 392),
+	Vector2(128, 175), Vector2(150, 142), Vector2(200, 118), Vector2(273, 98),
+	Vector2(346, 118), Vector2(396, 142), Vector2(418, 175), Vector2(418, 392),
 	Vector2(350, 418), Vector2(190, 418), Vector2(128, 392),
 ]
 const SCREEN := Rect2(145, 150, 256, 232)
@@ -34,7 +34,7 @@ const STAGE_HALF_WIDTH := 72.0
 const START := Rect2(262, 498, 16, 14)
 const GATE := Rect2(464, 292, 24, 8)
 const POCKETS: Array[Rect2] = [
-	Rect2(52, 494, 16, 12), Rect2(92, 524, 16, 12), Rect2(134, 548, 16, 12),
+	Rect2(70, 490, 16, 12), Rect2(92, 524, 16, 12), Rect2(134, 548, 16, 12),
 ]
 
 ## 右打ちの坂。扉は坂の一部で、閉じている間は玉が上を転がる。
@@ -68,23 +68,22 @@ static func nails() -> Dictionary:
 		),
 		"道釘": (
 			_line(Vector2(112, 448), Vector2(168, 466), 7)
-			+ _line(Vector2(181.5, 470), Vector2(232, 484), 6)
+			+ _line(Vector2(188, 471.5), Vector2(232, 484), 6)
 		),
 		"道釘 (右)": _line(Vector2(334, 476), Vector2(308, 484), 4),
 		"ジャンプ釘": [Vector2(243, 485), Vector2(297, 485)],
 		"命釘": [Vector2(261, 490), Vector2(279, 490)],
 		"左下": (
-			_line(Vector2(38, 436), Vector2(74, 470), 6)
-			+ [Vector2(53, 487), Vector2(67, 487), Vector2(93, 517), Vector2(107, 517)]
-			+ [Vector2(135, 541), Vector2(149, 541), Vector2(80, 486), Vector2(118, 504)]
+			[Vector2(52, 436), Vector2(59, 442), Vector2(71, 483), Vector2(85, 483), Vector2(93, 517), Vector2(107, 517)]
+			+ [Vector2(135, 541), Vector2(149, 541), Vector2(118, 498), Vector2(125, 503)]
 			+ [Vector2(160, 508), Vector2(168, 514), Vector2(204, 520), Vector2(212, 515)]
 		),
 		"右打ち": [
-			Vector2(500, 176), Vector2(507, 182), Vector2(446, 190), Vector2(453, 196),
+			Vector2(509, 170), Vector2(502, 177), Vector2(495, 184), Vector2(446, 190), Vector2(453, 196),
 			Vector2(476, 214), Vector2(483, 209), Vector2(510, 232), Vector2(436, 238),
 			Vector2(462, 244), Vector2(469, 250), Vector2(502, 326), Vector2(509, 320),
 			Vector2(476, 346), Vector2(483, 352),
-		] + _line(Vector2(426, 340), Vector2(456, 380), 6),
+		] + _line(Vector2(421, 334), Vector2(456, 380), 7),
 		"スルー": (
 			_line(Vector2(438, 266), Vector2(462, 288), 4)
 			+ _line(Vector2(514, 266), Vector2(490, 288), 4)
@@ -97,6 +96,27 @@ static func nails() -> Dictionary:
 			+ [Vector2(456, 498), Vector2(464, 493), Vector2(320, 556), Vector2(220, 560)]
 		),
 	}
+
+
+## 釘の列の上を玉がなめらかに転がるための線 [始点, 終点]。
+## 釘だけだと玉が釘と釘の間のくぼみで止まるので、釘の頭より少し低い位置に見えない床を張る。
+static func rolling_lines() -> Array:
+	var lines := [
+		[Vector2(112, 448), Vector2(168, 466)],
+		[Vector2(188, 471.5), Vector2(232, 484)],
+		[Vector2(232, 484), Vector2(243, 485)],
+		[Vector2(334, 476), Vector2(308, 484)],
+		[Vector2(308, 484), Vector2(297, 485)],
+		[Vector2(128, 322), Vector2(122, 338)],
+		[Vector2(515, 164), Vector2(495, 184)],
+		[Vector2(418, 330), Vector2(456, 380)],
+		[Vector2(532, slope_point(532).y), slope_point(ATTACKER_X.y)],
+		[slope_point(ATTACKER_X.x), slope_point(CHUCKER_X.y)],
+		[slope_point(CHUCKER_X.x), slope_point(402)],
+	]
+	return lines.map(func(line: Array) -> Array:
+		return line.map(func(point: Vector2) -> Vector2: return point - Vector2(0, NAIL_RADIUS * 0.6))
+	)
 
 
 static func _line(from: Vector2, to: Vector2, count: int) -> Array:

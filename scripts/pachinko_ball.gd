@@ -3,8 +3,8 @@ extends RigidBody2D
 
 const Layout := preload("res://scripts/pachinko_layout.gd")
 
-const STUCK_SPEED := 12.0
-const STUCK_SECONDS := 0.6
+const STUCK_SPEED := 20.0
+const STUCK_SECONDS := 0.25
 
 var _still_seconds := 0.0
 
