@@ -89,7 +89,18 @@ func _test_guide() -> void:
 
 
 func _test_prompts() -> void:
+	var font: Font = load("res://fonts/regular.tres")
+	var seen := {}
 	for prompt: Dictionary in PromptLibrary.load_all():
+		for key: String in ["user", "text"]:
+			var id: String = "%s:%s" % [key, prompt[key]]
+			_check(not seen.has(id), "お題が重複しない: " + id)
+			seen[id] = true
+			for character: String in prompt[key]:
+				_check(
+					font.has_char(character.unicode_at(0)),
+					"フォントにない文字「%s」: %s" % [character, prompt[key]]
+				)
 		var reading: String = prompt["reading"]
 		for pos in reading.length():
 			_check(
