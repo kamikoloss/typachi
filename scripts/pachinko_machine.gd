@@ -3,6 +3,8 @@ extends RefCounted
 ##
 ## 通常時は 1/99 で抽選する。当たると必ず RUSH に入り、RUSH は決まった回転数のうちに
 ## もう一度当たれば継続する (ST)。1 回転ごとの確率は、継続率がちょうど CONTINUE_RATE になる値にする。
+## 通常時に CEILING_SPINS 回はずれると天井で、次の変動が必ず当たり、V ストックが付く。
+## V ストックがあると、RUSH の最後の変動がはずれるときに 1 個使って当たりに変える。
 
 ## 先バレ。期待度の高い保留が入った瞬間に出る。
 signal foretold
@@ -20,6 +22,9 @@ enum Phase { IDLE, SPIN, SETTLE, FANFARE, ROUND, INTERVAL, ENDING }
 const NORMAL_ODDS := 1.0 / 99.0
 const CONTINUE_RATE := 0.75
 const RUSH_SPINS := 20
+## 3 倍ハマり。1/99 をこの回数続けてはずす確率は約 4.9%。
+const CEILING_SPINS := 99 * 3
+const CEILING_V_STOCKS := 1
 
 const MAX_HOLDS := 4
 const ROUNDS := 3
@@ -64,6 +69,9 @@ var is_hit := false
 var is_reach := false
 ## 今の変動が先バレした保留のものか。
 var is_foretold := false
+## 今の変動が天井によるものか、V ストックを使うものか。
+var is_ceiling := false
+var is_v_release := false
 var spin_seconds := 0.0
 var round_number := 0
 var round_count := 0
@@ -71,6 +79,9 @@ var chucker_left := 0.0
 
 ## 前の大当りからの回転数。
 var spins_since_hit := 0
+## 前の大当りから通常時にはずれた回数。CEILING_SPINS で天井になる。
+var ceiling_count := 0
+var v_stocks := 0
 var total_spins := 0
 var total_jackpots := 0
 var total_paid := 0
@@ -124,8 +135,39 @@ func chucker_open() -> bool:
 	return chucker_left > 0.0
 
 
+## 天井まであと何回はずれるか。0 なら次の変動が必ず当たる。
+func spins_to_ceiling() -> int:
+	return maxi(CEILING_SPINS - ceiling_count, 0)
+
+
 func spin_elapsed() -> float:
 	return spin_seconds - phase_left if phase == Phase.SPIN else spin_seconds
+
+
+## 保存する台の状態。玉、保留、変動の途中は含めない。
+## 大当り中なら次の RUSH の頭から、RUSH の変動中ならその変動の前から再開する。
+func to_save() -> Dictionary:
+	var spinning := phase == Phase.SPIN or phase == Phase.SETTLE
+	var spins_left := rush_spins_left + 1 if in_rush and spinning else rush_spins_left
+	return {
+		"in_rush": in_rush or in_bonus(),
+		"rush_spins_left": RUSH_SPINS if in_bonus() else spins_left,
+		"spins_since_hit": spins_since_hit,
+		"ceiling_count": ceiling_count,
+		"v_stocks": v_stocks,
+		"total_spins": total_spins,
+		"total_jackpots": total_jackpots,
+		"total_paid": total_paid,
+		"chain": chain,
+		"chain_paid": chain_paid,
+	}
+
+
+## to_save の値に戻す。ない項目や型が違う項目は今の値のままにする。
+func restore(saved: Dictionary) -> void:
+	for key: String in to_save():
+		if typeof(saved.get(key)) == typeof(get(key)):
+			set(key, saved[key])
 
 
 func enter_start() -> void:
@@ -226,14 +268,18 @@ func _try_spin() -> void:
 	var waiting := holds.size()
 	var odds := rush_odds() if in_rush else NORMAL_ODDS
 	var hold: Hold = holds.pop_front()
+	if in_rush:
+		rush_spins_left -= 1
 	is_hit = hold.value < odds
+	is_ceiling = not in_rush and spins_to_ceiling() == 0
+	is_v_release = in_rush and not is_hit and rush_spins_left <= 0 and v_stocks > 0
+	is_hit = is_hit or is_ceiling or is_v_release
 	is_foretold = hold.foretold
 	is_reach = is_hit or is_foretold or _rng.randf() < (RUSH_REACH_RATE if in_rush else REACH_RATE)
 	_reach_announced = false
 	_pick_digits()
 	if in_rush:
 		spin_seconds = RUSH_REACH_SECONDS if is_reach else RUSH_SPIN_SECONDS
-		rush_spins_left -= 1
 	elif is_reach:
 		spin_seconds = REACH_SECONDS
 	else:
@@ -267,12 +313,19 @@ func _finish_spin() -> void:
 		if not in_rush:
 			chain_paid = 0
 		spins_since_hit = 0
+		ceiling_count = 0
+		if is_ceiling:
+			v_stocks += CEILING_V_STOCKS
+		if is_v_release:
+			v_stocks -= 1
 		in_rush = false
 		round_number = 0
 		chucker_left = 0.0
 		_set_phase(Phase.FANFARE, FANFARE_SECONDS)
 		jackpot_started.emit()
 		return
+	if not in_rush:
+		ceiling_count += 1
 	_set_phase(Phase.IDLE, 0.0)
 	if in_rush and rush_spins_left <= 0:
 		in_rush = false

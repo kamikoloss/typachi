@@ -20,6 +20,9 @@ func _init() -> void:
 	_test_session()
 	_test_pachinko_flow()
 	_test_pachinko_odds()
+	_test_ceiling()
+	_test_v_stock()
+	_test_save()
 	_test_foretell()
 	print("%d checks, %d failures" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -195,13 +198,82 @@ func _test_pachinko_odds() -> void:
 		_run_machine(machine, func() -> bool: return machine.in_bonus())
 		normal_spins += machine.total_spins - before
 		first_hits += 1
-		_run_machine(machine, func() -> bool: return machine.phase == PachinkoMachine.Phase.IDLE and not machine.in_rush)
+		# ここでは素の継続率を見るので、天井でもらう V ストックは使わせない。
+		machine.v_stocks = 0
+		_run_machine(machine, func() -> bool:
+			machine.v_stocks = 0
+			return machine.phase == PachinkoMachine.Phase.IDLE and not machine.in_rush)
 		continued += machine.chain - 1
 	var odds := float(normal_spins) / first_hits
 	var rate := float(continued) / (continued + first_hits)
 	print("初当り 1/%.1f、継続率 %.1f %%" % [odds, rate * 100.0])
-	_check(absf(odds - 99.0) < 6.0, "初当りは約 1/99")
+	var expected := (1.0 - pow(98.0 / 99.0, PachinkoMachine.CEILING_SPINS + 1)) * 99.0
+	_check(absf(odds - expected) < 6.0, "初当りは天井込みで約 1/%.0f" % expected)
 	_check(absf(rate - PachinkoMachine.CONTINUE_RATE) < 0.02, "継続率は約 75%")
+
+
+## 引く乱数を決めて 1 回転させ、結果が出たところで止める。
+func _spin_with(machine: PachinkoMachine, value: float) -> void:
+	machine.holds.assign([PachinkoMachine.Hold.new(value)])
+	for step in 3:
+		machine.advance(99.0)
+
+
+func _test_ceiling() -> void:
+	var machine := PachinkoMachine.new(5)
+	for i in PachinkoMachine.CEILING_SPINS:
+		_spin_with(machine, 0.999)
+	_check(machine.total_jackpots == 0 and machine.spins_to_ceiling() == 0, "297 回転はずれると天井に届く")
+	_spin_with(machine, 0.999)
+	_check(machine.in_bonus() and machine.is_ceiling, "天井の次の変動は必ず当たる")
+	_check(machine.v_stocks == 1, "天井で V ストックが 1 個付く")
+	_check(machine.spins_to_ceiling() == PachinkoMachine.CEILING_SPINS, "当たると天井までの回数が戻る")
+
+	machine = PachinkoMachine.new(5)
+	_spin_with(machine, 0.0)
+	_check(machine.in_bonus() and machine.v_stocks == 0, "ふつうの当たりでは V ストックが付かない")
+
+
+func _test_v_stock() -> void:
+	var machine := PachinkoMachine.new(5)
+	machine.v_stocks = 1
+	_spin_with(machine, 0.0)
+	_run_machine(machine, func() -> bool: return machine.in_rush)
+	_spin_with(machine, 0.0)
+	_check(machine.chain == 2 and machine.v_stocks == 1, "自力で継続したら V ストックは減らない")
+	_run_machine(machine, func() -> bool: return machine.in_rush)
+	for i in PachinkoMachine.RUSH_SPINS - 1:
+		_spin_with(machine, 0.999)
+	_check(machine.in_rush and machine.v_stocks == 1, "最後の変動までは V ストックを使わない")
+	_spin_with(machine, 0.999)
+	_check(machine.in_bonus() and machine.chain == 3 and machine.v_stocks == 0, "最後の変動で V ストックを使って継続する")
+	_run_machine(machine, func() -> bool: return machine.in_rush)
+	for i in PachinkoMachine.RUSH_SPINS:
+		_spin_with(machine, 0.999)
+	_check(not machine.in_rush and not machine.in_bonus(), "V ストックがなければ RUSH が終わる")
+	_check(machine.spins_to_ceiling() == PachinkoMachine.CEILING_SPINS, "RUSH の回転は天井に数えない")
+
+
+func _test_save() -> void:
+	var machine := PachinkoMachine.new(5)
+	for i in 10:
+		_spin_with(machine, 0.999)
+	var loaded := PachinkoMachine.new(6)
+	loaded.restore(machine.to_save())
+	_check(loaded.ceiling_count == 10 and loaded.to_save() == machine.to_save(), "通常時の状態が戻る")
+
+	machine.v_stocks = 1
+	_spin_with(machine, 0.0)
+	loaded.restore(machine.to_save())
+	_check(loaded.in_rush and loaded.rush_spins_left == PachinkoMachine.RUSH_SPINS, "大当り中に閉じても RUSH から再開する")
+	_check(loaded.v_stocks == 1, "V ストックが残る")
+	loaded.holds.assign([PachinkoMachine.Hold.new(0.999)])
+	loaded.advance(0.01)
+	_check(loaded.to_save()["rush_spins_left"] == PachinkoMachine.RUSH_SPINS, "変動中に閉じても RUSH の残り回転は減らない")
+
+	loaded = PachinkoMachine.new(6)
+	loaded.restore({"ceiling_count": "x", "unknown": 1})
+	_check(loaded.ceiling_count == 0, "壊れた保存データは無視する")
 
 
 func _test_foretell() -> void:

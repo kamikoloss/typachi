@@ -43,6 +43,7 @@ func _draw() -> void:
 			_draw_rush_result()
 		_draw_reach()
 	_draw_holds()
+	_draw_v_stocks()
 
 
 func _draw_background() -> void:
@@ -109,6 +110,14 @@ func _draw_digit(digit: int, at: Vector2, moving: bool) -> void:
 
 
 func _draw_reach() -> void:
+	if machine.phase == Machine.Phase.SPIN and machine.is_ceiling:
+		var size_now := int(28 * (1.0 + 0.08 * sin(_time * 14.0)))
+		_text("天井到達!", Vector2(size.x / 2.0, 34), size_now, Color("fde047"), 10)
+		_text("大当り確定", Vector2(size.x / 2.0, 200), 22, Color.WHITE, 9)
+		return
+	if _is_reaching() and machine.is_v_release:
+		_text("V ストック発動!", Vector2(size.x / 2.0, 34), 26, Color("fde047"), 10)
+		return
 	if not _is_reaching():
 		if machine.phase == Machine.Phase.SPIN and machine.is_foretold:
 			_text("先バレ!", Vector2(size.x / 2.0, 34), 28, Color("fde047"), 10)
@@ -136,7 +145,8 @@ func _draw_bonus() -> void:
 			var pulse := 1.0 + 0.06 * sin(_time * 12.0)
 			_text("大当り", Vector2(middle, 92), int(62 * pulse), Color("ef4444"), 16)
 			_text("%d%d%d" % [machine.digits[0], machine.digits[1], machine.digits[2]], Vector2(middle, 150), 46, DIGIT_COLORS[machine.digits[0] - 1], 14)
-			_text("右を狙え! >>", Vector2(middle, 194), 22, Color.WHITE, 9)
+			var stocked := machine.is_ceiling
+			_text("V ストック獲得!" if stocked else "右を狙え! >>", Vector2(middle, 194), 22, Color.WHITE, 9)
 		Machine.Phase.ENDING:
 			_text("妄想 RUSH", Vector2(middle, 88), 42, Color("ef4444"), 14)
 			_text("突入!", Vector2(middle, 142), 42, Color("ef4444"), 14)
@@ -163,6 +173,15 @@ func _draw_holds() -> void:
 				draw_circle(at, 10.0 + 1.5 * sin(_time * 8.0), Color("fde047"), true, -1.0, true)
 			draw_circle(at, 8.0 if foretold else 6.0, Color("ef4444") if foretold else Color("f0abfc"), true, -1.0, true)
 			draw_circle(at + Vector2(-2, -2), 1.8, Color.WHITE, true, -1.0, true)
+
+
+func _draw_v_stocks() -> void:
+	if machine.v_stocks <= 0:
+		return
+	var at := Vector2(20, size.y - 12)
+	draw_circle(at, 10.0, Color("fbbf24"), true, -1.0, true)
+	_text("V", at + Vector2(0, 6), 18, Color.WHITE, 5)
+	_text("×%d" % machine.v_stocks, at + Vector2(24, 5), 15, Color.WHITE, 5)
 
 
 ## at は文字の下線の中央。
