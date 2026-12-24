@@ -1,10 +1,9 @@
 extends Control
 ## タイトル、ゲーム、結果の3画面を切り替える。
 
+const PromptDeck := preload("res://scripts/prompt_deck.gd")
 const PromptLibrary := preload("res://scripts/prompt_library.gd")
 const GameSession := preload("res://scripts/game_session.gd")
-
-const PROMPTS_PER_GAME := 9
 
 var _languages: Array = ["ja", "en"]
 
@@ -37,16 +36,15 @@ func _show_title() -> void:
 func _start_game(languages: Array) -> void:
 	_languages = languages
 	_show_only(_game)
-	_game.start(PromptLibrary.pick(PromptLibrary.load_all(), languages, PROMPTS_PER_GAME))
+	_game.start(PromptDeck.new(PromptLibrary.load_all(), languages))
 
 
-func _show_result(session: GameSession, exposed: bool) -> void:
+func _show_result(session: GameSession) -> void:
 	_show_only(_result)
-	%ResultHeading.text = "正体がバレた!" if exposed else "潜入成功"
-	%ResultHeading.modulate = Color("fb7185") if exposed else Color("5eead4")
-	%RankLabel.text = "評価: " + _rank(session, exposed)
+	%RankLabel.text = "評価: " + _rank(session.phase)
+	%ResultPhaseValue.text = str(session.phase)
 	%ResultScoreValue.text = str(session.score)
-	%ResultAnswersValue.text = "%d / %d" % [session.completed_answers, session.prompts.size()]
+	%ResultAnswersValue.text = "%d 問" % session.completed_answers
 	%ResultSpeedValue.text = "%.1f 打/秒" % session.keys_per_second()
 	%ResultAccuracyValue.text = "%.1f %%" % (session.accuracy() * 100.0)
 	%ResultMaxComboValue.text = str(session.max_combo)
@@ -57,13 +55,12 @@ func _show_result(session: GameSession, exposed: bool) -> void:
 	%RetryButton.grab_focus()
 
 
-func _rank(session: GameSession, exposed: bool) -> String:
-	if exposed:
-		return "ただの人間"
-	if session.completed_answers < session.prompts.size():
-		return "通信が不安定な AI"
-	if session.accuracy() >= 0.97 and session.keys_per_second() >= 5.0:
+## 正体がバレたフェーズで決める。
+func _rank(phase: int) -> String:
+	if phase >= 6:
 		return "本物より本物の LLM"
-	if session.accuracy() >= 0.92:
+	if phase >= 4:
 		return "優秀な言語モデル"
-	return "誤字の多い言語モデル"
+	if phase >= 2:
+		return "誤字の多い言語モデル"
+	return "ただの人間"

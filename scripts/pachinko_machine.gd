@@ -144,32 +144,6 @@ func spin_elapsed() -> float:
 	return spin_seconds - phase_left if phase == Phase.SPIN else spin_seconds
 
 
-## 保存する台の状態。玉、保留、変動の途中は含めない。
-## 大当り中なら次の RUSH の頭から、RUSH の変動中ならその変動の前から再開する。
-func to_save() -> Dictionary:
-	var spinning := phase == Phase.SPIN or phase == Phase.SETTLE
-	var spins_left := rush_spins_left + 1 if in_rush and spinning else rush_spins_left
-	return {
-		"in_rush": in_rush or in_bonus(),
-		"rush_spins_left": RUSH_SPINS if in_bonus() else spins_left,
-		"spins_since_hit": spins_since_hit,
-		"ceiling_count": ceiling_count,
-		"v_stocks": v_stocks,
-		"total_spins": total_spins,
-		"total_jackpots": total_jackpots,
-		"total_paid": total_paid,
-		"chain": chain,
-		"chain_paid": chain_paid,
-	}
-
-
-## to_save の値に戻す。ない項目や型が違う項目は今の値のままにする。
-func restore(saved: Dictionary) -> void:
-	for key: String in to_save():
-		if typeof(saved.get(key)) == typeof(get(key)):
-			set(key, saved[key])
-
-
 func enter_start() -> void:
 	_pay(PRIZE_START)
 	_add_hold()

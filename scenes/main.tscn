@@ -131,7 +131,8 @@ theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
 horizontal_alignment = 1
 text = "打ち間違いと時間切れで疑惑度が上がり、100% になると正体がバレます。
-正しく打つたびに、右の妄想パチンコへ玉が 1 つ飛びます。\nプレイ中は Esc でタイトルに戻ります。"
+9 問答えると次のフェーズに進み、制限時間が短くなります。
+正しく打つたびに、右の妄想パチンコへ玉が 1 つ飛びます。\nプレイ中は Esc でタイトルに戻ります。戻ると最初からです。"
 
 [node name="Gap" type="Control" parent="Title/Box"]
 custom_minimum_size = Vector2(0, 16)
@@ -218,6 +219,19 @@ text = "typachi-1"
 [node name="Spacer" type="Control" parent="Game/Content/Box/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="PhaseCaption" type="Label" parent="Game/Content/Box/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
+text = "フェーズ"
+
+[node name="PhaseValue" type="Label" parent="Game/Content/Box/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 24
+text = "1"
 
 [node name="ProgressCaption" type="Label" parent="Game/Content/Box/Header"]
 layout_mode = 2
@@ -497,7 +511,8 @@ layout_mode = 2
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 60
 horizontal_alignment = 1
-text = "潜入成功"
+theme_override_colors/font_color = Color(0.984, 0.443, 0.522, 1)
+text = "正体がバレた!"
 
 [node name="RankLabel" type="Label" parent="Result/Box"]
 unique_name_in_owner = true
@@ -526,6 +541,20 @@ theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 24
 horizontal_alignment = 2
 text = "0"
+
+[node name="PhaseCaption" type="Label" parent="Result/Box/Stats"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
+text = "到達フェーズ"
+
+[node name="ResultPhaseValue" type="Label" parent="Result/Box/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 2
+text = "1"
 
 [node name="AnswersCaption" type="Label" parent="Result/Box/Stats"]
 layout_mode = 2
@@ -639,7 +668,7 @@ theme_override_styles/normal = SubResource("btn")
 theme_override_styles/hover = SubResource("btn_hover")
 theme_override_styles/pressed = SubResource("btn_hover")
 theme_override_styles/focus = SubResource("btn_focus")
-text = "もう一度"
+text = "最初からもう一度"
 
 [node name="TitleButton" type="Button" parent="Result/Box/Buttons"]
 unique_name_in_owner = true

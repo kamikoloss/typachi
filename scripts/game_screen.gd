@@ -1,15 +1,20 @@
 extends Control
 ## プレイ画面。入力と時間を GameSession に渡し、その状態を表示する。
 
-signal finished(session: GameSession, exposed: bool)
+signal finished(session: GameSession)
 signal aborted
 
 const GameSession := preload("res://scripts/game_session.gd")
 const PachinkoMachine := preload("res://scripts/pachinko_machine.gd")
+const PromptDeck := preload("res://scripts/prompt_deck.gd")
+
+const PROMPTS_PER_PHASE := 9
 
 ## 質問を読むための猶予。先に打ち始めたらその時点で計測を始める。
 const READING_SECONDS := 1.5
 const NEXT_PROMPT_DELAY := 0.9
+## フェーズの合間に、終わったことを見せる時間。
+const NEXT_PHASE_DELAY := 2.0
 const RESULT_DELAY := 1.2
 
 const COLOR_ACCENT := Color("5eead4")
@@ -19,12 +24,13 @@ const COLOR_WARNING := Color("fbbf24")
 
 var session: GameSession
 
+var _deck: PromptDeck
 var _reading_left := 0.0
 ## 次の問題や結果へ移るまでの残り時間。0 以下なら待っていない。
 var _transition_left := 0.0
-var _exposed := false
+## フェーズが終わり、次のフェーズを待っているか。
+var _between_phases := false
 var _shake_tween: Tween
-var _pachinko_before: Array[int] = [0, 0, 0]
 
 @onready var _content: Control = %Content
 @onready var _answer_panel: Control = %AnswerPanel
@@ -34,29 +40,23 @@ func _ready() -> void:
 	%Pachinko.foretold.connect(%ForetellGlow.play)
 
 
-func start(prompts: Array) -> void:
-	session = GameSession.new(prompts)
+## 最初のフェーズから始める。パチンコ台も初めの状態に戻す。
+func start(deck: PromptDeck) -> void:
+	_deck = deck
+	session = GameSession.new()
 	session.key_accepted.connect(_on_key_accepted)
 	session.key_missed.connect(_on_key_missed)
 	session.answer_completed.connect(_on_answer_completed)
 	session.answer_timed_out.connect(_on_answer_timed_out)
-	session.ended.connect(_on_ended)
-	_exposed = false
+	session.exposed.connect(_on_exposed)
 	_transition_left = 0.0
-	%Pachinko.clear_balls()
-	_pachinko_before = _pachinko_totals()
-	_show_next_prompt()
+	%Pachinko.reset()
+	%ForetellGlow.hide()
+	_start_phase()
 
 
 ## このプレイでの [回転数, 大当り, 出玉]。
 func pachinko_results() -> Array[int]:
-	var totals := _pachinko_totals()
-	for i in totals.size():
-		totals[i] -= _pachinko_before[i]
-	return totals
-
-
-func _pachinko_totals() -> Array[int]:
 	var machine: PachinkoMachine = %Pachinko.machine
 	return [machine.total_spins, machine.total_jackpots, machine.total_paid]
 
@@ -96,9 +96,26 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	_update_meters()
 
 
-func _show_next_prompt() -> void:
-	if not session.next_prompt():
-		return
+func _start_phase() -> void:
+	_between_phases = false
+	session.start_phase(_deck.draw(PROMPTS_PER_PHASE))
+	%PhaseValue.text = str(session.phase)
+	session.next_prompt()
+	_show_prompt()
+
+
+## 次のフェーズまでの合間。パチンコは動かし続ける。
+func _finish_phase() -> void:
+	_between_phases = true
+	_transition_left = NEXT_PHASE_DELAY
+	%AnswerText.text = "フェーズ %d 終了" % session.phase
+	%AnswerText.modulate = COLOR_ACCENT
+	%KanaText.clear()
+	%RomajiText.clear()
+	_set_status("次はフェーズ %d。制限時間が短くなります" % (session.phase + 1), COLOR_WARNING)
+
+
+func _show_prompt() -> void:
 	var prompt := session.current_prompt()
 	_reading_left = READING_SECONDS
 	%UserText.text = prompt["user"]
@@ -118,9 +135,13 @@ func _begin_answer() -> void:
 
 func _leave_prompt() -> void:
 	if session.is_over:
-		finished.emit(session, _exposed)
+		finished.emit(session)
+	elif _between_phases:
+		_start_phase()
+	elif session.next_prompt():
+		_show_prompt()
 	else:
-		_show_next_prompt()
+		_finish_phase()
 
 
 func _update_text() -> void:
@@ -211,13 +232,9 @@ func _on_answer_timed_out() -> void:
 	_transition_left = NEXT_PROMPT_DELAY
 
 
-func _on_ended(exposed: bool) -> void:
-	_exposed = exposed
-	if exposed:
-		_set_status("「あなた、人間ですよね?」", COLOR_DANGER)
-		_transition_left = RESULT_DELAY
-	else:
-		finished.emit(session, false)
+func _on_exposed() -> void:
+	_set_status("「あなた、人間ですよね?」", COLOR_DANGER)
+	_transition_left = RESULT_DELAY
 
 
 func _flash(color: Color) -> void:

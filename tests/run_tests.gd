@@ -3,6 +3,7 @@ extends SceneTree
 
 const TypingMatcher := preload("res://scripts/typing_matcher.gd")
 const GameSession := preload("res://scripts/game_session.gd")
+const PromptDeck := preload("res://scripts/prompt_deck.gd")
 const PromptLibrary := preload("res://scripts/prompt_library.gd")
 const PachinkoMachine := preload("res://scripts/pachinko_machine.gd")
 const RomajiTable := preload("res://scripts/romaji_table.gd")
@@ -16,13 +17,12 @@ func _init() -> void:
 	_test_rejected_spellings()
 	_test_guide()
 	_test_prompts()
-	_test_pick()
+	_test_deck()
 	_test_session()
 	_test_pachinko_flow()
 	_test_pachinko_odds()
 	_test_ceiling()
 	_test_v_stock()
-	_test_save()
 	_test_foretell()
 	print("%d checks, %d failures" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -99,23 +99,36 @@ func _test_prompts() -> void:
 		_check(_types(reading, TypingMatcher.new(reading).remaining()), "お手本どおりに打てる: " + reading)
 
 
-func _test_pick() -> void:
+func _test_deck() -> void:
 	var all := PromptLibrary.load_all()
 	for languages: Array in [["ja", "en"], ["ja"], ["en"]]:
-		var picked := PromptLibrary.pick(all, languages, 9)
-		_check(picked.size() == 9 and not picked.has(null), "9問選ばれる")
-		var levels := picked.map(func(prompt: Dictionary) -> int: return int(prompt["level"]))
-		_check(levels == [1, 1, 1, 2, 2, 2, 3, 3, 3], "易しい順に並ぶ")
-		var used := {}
-		for prompt: Dictionary in picked:
-			used[prompt["text"]] = true
-			_check(prompt["language"] in languages, "選んだ言語だけが出る")
-		_check(used.size() == 9, "同じ質問が重複しない")
+		var deck := PromptDeck.new(all, languages)
+		for phase in 20:
+			var drawn := deck.draw(9)
+			_check(drawn.size() == 9 and not drawn.has(null), "9問配られる")
+			var levels := drawn.map(func(prompt: Dictionary) -> int: return int(prompt["level"]))
+			_check(levels == [1, 1, 1, 2, 2, 2, 3, 3, 3], "易しい順に並ぶ")
+			var used := {}
+			for prompt: Dictionary in drawn:
+				used[prompt["text"]] = true
+				_check(prompt["language"] in languages, "選んだ言語だけが出る")
+			_check(used.size() == 9, "フェーズの中で質問が重複しない")
+
+	var prompts := []
+	for level in [1, 2, 3]:
+		for i in 6:
+			prompts.append({"language": "ja", "level": level, "text": "%d-%d" % [level, i]})
+	var deck := PromptDeck.new(prompts, ["ja"])
+	var seen := {}
+	for prompt: Dictionary in deck.draw(9) + deck.draw(9):
+		seen[prompt["text"]] = true
+	_check(seen.size() == 18, "全部の質問を出し切るまで、同じ質問は出ない")
 
 
 func _test_session() -> void:
 	var prompts := [{"reading": "あ"}, {"reading": "い"}]
-	var session := GameSession.new(prompts)
+	var session := GameSession.new()
+	session.start_phase(prompts)
 	session.next_prompt()
 	session.type_character("x")
 	_check(session.suspicion == GameSession.SUSPICION_PER_MISS and session.combo == 0, "ミスで疑惑度が上がる")
@@ -125,11 +138,25 @@ func _test_session() -> void:
 	session.next_prompt()
 	session.advance(999.0)
 	_check(session.suspicion == GameSession.SUSPICION_PER_TIMEOUT, "時間切れで疑惑度が上がる")
-	_check(not session.next_prompt() and session.is_over, "質問が尽きたら終わる")
+	_check(not session.next_prompt() and not session.is_over, "質問が尽きても、ゲームは終わらない")
+
+	var score := session.score
+	var last := session.seconds_per_key()
+	session.start_phase(prompts)
+	_check(session.next_prompt() and session.phase == 2 and session.index == 0, "次のフェーズの1問目に進む")
+	_check(
+		session.suspicion == GameSession.SUSPICION_PER_TIMEOUT and session.score == score and score > 0,
+		"疑惑度と得点はフェーズをまたいで続く"
+	)
+	session.next_prompt()
+	_check(session.seconds_per_key() < last, "フェーズが進むと制限時間が短くなる")
+	session.phase = 100
+	_check(session.seconds_per_key() == GameSession.MIN_SECONDS_PER_KEY, "制限時間には下限がある")
 
 	var exposed := [false]
-	session = GameSession.new(prompts)
-	session.ended.connect(func(value: bool) -> void: exposed[0] = value)
+	session = GameSession.new()
+	session.start_phase(prompts)
+	session.exposed.connect(func() -> void: exposed[0] = true)
 	session.next_prompt()
 	for i in 100:
 		session.type_character("x")
@@ -252,28 +279,6 @@ func _test_v_stock() -> void:
 		_spin_with(machine, 0.999)
 	_check(not machine.in_rush and not machine.in_bonus(), "V ストックがなければ RUSH が終わる")
 	_check(machine.spins_to_ceiling() == PachinkoMachine.CEILING_SPINS, "RUSH の回転は天井に数えない")
-
-
-func _test_save() -> void:
-	var machine := PachinkoMachine.new(5)
-	for i in 10:
-		_spin_with(machine, 0.999)
-	var loaded := PachinkoMachine.new(6)
-	loaded.restore(machine.to_save())
-	_check(loaded.ceiling_count == 10 and loaded.to_save() == machine.to_save(), "通常時の状態が戻る")
-
-	machine.v_stocks = 1
-	_spin_with(machine, 0.0)
-	loaded.restore(machine.to_save())
-	_check(loaded.in_rush and loaded.rush_spins_left == PachinkoMachine.RUSH_SPINS, "大当り中に閉じても RUSH から再開する")
-	_check(loaded.v_stocks == 1, "V ストックが残る")
-	loaded.holds.assign([PachinkoMachine.Hold.new(0.999)])
-	loaded.advance(0.01)
-	_check(loaded.to_save()["rush_spins_left"] == PachinkoMachine.RUSH_SPINS, "変動中に閉じても RUSH の残り回転は減らない")
-
-	loaded = PachinkoMachine.new(6)
-	loaded.restore({"ceiling_count": "x", "unknown": 1})
-	_check(loaded.ceiling_count == 0, "壊れた保存データは無視する")
 
 
 func _test_foretell() -> void:
