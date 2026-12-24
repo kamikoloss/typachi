@@ -20,6 +20,7 @@ func _init() -> void:
 	_test_session()
 	_test_pachinko_flow()
 	_test_pachinko_odds()
+	_test_foretell()
 	print("%d checks, %d failures" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -159,11 +160,11 @@ func _test_pachinko_flow() -> void:
 	machine.pass_gate()
 	_check(not machine.chucker_open(), "通常時は電チューが開かない")
 
-	machine.holds.assign([PachinkoMachine.NORMAL_ODDS])
+	machine.holds.assign([PachinkoMachine.Hold.new(PachinkoMachine.NORMAL_ODDS)])
 	machine.advance(0.01)
 	_check(not machine.is_hit, "1/99 を外れた乱数ははずれ")
 	_run_machine(machine, func() -> bool: return machine.phase == PachinkoMachine.Phase.IDLE)
-	machine.holds.assign([0.0])
+	machine.holds.assign([PachinkoMachine.Hold.new(0.0)])
 	machine.advance(0.01)
 	_check(machine.is_hit and machine.digits.count(machine.digits[0]) == 3, "当たりは図柄がそろう")
 	machine.advance(99.0)
@@ -178,7 +179,7 @@ func _test_pachinko_flow() -> void:
 
 	for i in PachinkoMachine.RUSH_SPINS:
 		_check(machine.in_rush, "RUSH は規定回転まで続く")
-		machine.holds.assign([0.999])
+		machine.holds.assign([PachinkoMachine.Hold.new(0.999)])
 		for step in 3:
 			machine.advance(99.0)
 	_check(not machine.in_rush and machine.phase == PachinkoMachine.Phase.IDLE, "規定回転はずれると RUSH 終了")
@@ -201,3 +202,31 @@ func _test_pachinko_odds() -> void:
 	print("初当り 1/%.1f、継続率 %.1f %%" % [odds, rate * 100.0])
 	_check(absf(odds - 99.0) < 6.0, "初当りは約 1/99")
 	_check(absf(rate - PachinkoMachine.CONTINUE_RATE) < 0.02, "継続率は約 75%")
+
+
+func _test_foretell() -> void:
+	var machine := PachinkoMachine.new(3)
+	var count := [0]
+	machine.foretold.connect(func() -> void: count[0] += 1)
+	var hits := 0
+	var foretold_hits := 0
+	for i in 400_000:
+		machine.holds.clear()
+		machine.enter_start()
+		if machine.holds[0].value < PachinkoMachine.NORMAL_ODDS:
+			hits += 1
+			foretold_hits += int(machine.holds[0].foretold)
+	print("先バレ 1/%.1f、信頼度 %.1f %%" % [400_000.0 / count[0], 100.0 * foretold_hits / count[0]])
+	_check(absf(float(foretold_hits) / count[0] - PachinkoMachine.FORETELL_TRUST) < 0.03, "先バレの信頼度")
+	_check(absf(float(foretold_hits) / hits - PachinkoMachine.FORETELL_HIT_RATE) < 0.03, "当たりのうち先バレする割合")
+
+	machine.holds.assign([PachinkoMachine.Hold.new(0.999, true)])
+	machine.advance(0.01)
+	_check(machine.is_foretold and machine.is_reach and not machine.is_hit, "先バレしたらはずれでもリーチになる")
+
+	count[0] = 0
+	machine.in_rush = true
+	for i in 10_000:
+		machine.holds.clear()
+		machine.enter_chucker()
+	_check(count[0] == 0, "RUSH 中は先バレしない")

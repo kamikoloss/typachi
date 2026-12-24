@@ -4,6 +4,8 @@ extends RefCounted
 ## 通常時は 1/99 で抽選する。当たると必ず RUSH に入り、RUSH は決まった回転数のうちに
 ## もう一度当たれば継続する (ST)。1 回転ごとの確率は、継続率がちょうど CONTINUE_RATE になる値にする。
 
+## 先バレ。期待度の高い保留が入った瞬間に出る。
+signal foretold
 signal spin_started
 signal spin_stopped
 signal reach_started
@@ -35,6 +37,10 @@ const DIGITS := 7
 const REACH_RATE := 0.08
 const RUSH_REACH_RATE := 0.1
 
+## 先バレ。通常時に当たる保留のうち先バレする割合と、先バレしたときに当たる割合 (信頼度)。
+const FORETELL_HIT_RATE := 0.7
+const FORETELL_TRUST := 0.4
+
 const SPIN_SECONDS := 4.5
 ## 保留がたまっているときの短い変動。
 const SHORT_SPIN_SECONDS := 2.4
@@ -51,12 +57,13 @@ var phase := Phase.IDLE
 var phase_left := 0.0
 var in_rush := false
 var rush_spins_left := 0
-## 保留。入賞したときに引いた 0 以上 1 未満の乱数で、変動を始めるときに当否を決める。
-var holds: Array[float] = []
+var holds: Array[Hold] = []
 ## 図柄 [左, 中, 右]。
 var digits: Array[int] = [3, 5, 7]
 var is_hit := false
 var is_reach := false
+## 今の変動が先バレした保留のものか。
+var is_foretold := false
 var spin_seconds := 0.0
 var round_number := 0
 var round_count := 0
@@ -73,6 +80,22 @@ var chain_paid := 0
 
 var _rng := RandomNumberGenerator.new()
 var _reach_announced := false
+
+
+## 保留。value は入賞したときに引いた 0 以上 1 未満の乱数で、変動を始めるときに当否を決める。
+class Hold:
+	var value: float
+	var foretold: bool
+
+	func _init(p_value: float, p_foretold := false) -> void:
+		value = p_value
+		foretold = p_foretold
+
+
+## はずれる保留が先バレする確率。信頼度が FORETELL_TRUST になる値にする。
+static func foretell_miss_rate() -> float:
+	var hits := NORMAL_ODDS * FORETELL_HIT_RATE
+	return hits * (1.0 - FORETELL_TRUST) / FORETELL_TRUST / (1.0 - NORMAL_ODDS)
 
 
 static func rush_odds() -> float:
@@ -184,8 +207,17 @@ func _pay(balls: int) -> void:
 
 
 func _add_hold() -> void:
-	if holds.size() < MAX_HOLDS:
-		holds.append(_rng.randf())
+	if holds.size() >= MAX_HOLDS:
+		return
+	var value := _rng.randf()
+	var hold := Hold.new(value, not aims_right() and _draws_foretell(value))
+	holds.append(hold)
+	if hold.foretold:
+		foretold.emit()
+
+
+func _draws_foretell(value: float) -> bool:
+	return _rng.randf() < (FORETELL_HIT_RATE if value < NORMAL_ODDS else foretell_miss_rate())
 
 
 func _try_spin() -> void:
@@ -193,8 +225,10 @@ func _try_spin() -> void:
 		return
 	var waiting := holds.size()
 	var odds := rush_odds() if in_rush else NORMAL_ODDS
-	is_hit = holds.pop_front() < odds
-	is_reach = is_hit or _rng.randf() < (RUSH_REACH_RATE if in_rush else REACH_RATE)
+	var hold: Hold = holds.pop_front()
+	is_hit = hold.value < odds
+	is_foretold = hold.foretold
+	is_reach = is_hit or is_foretold or _rng.randf() < (RUSH_REACH_RATE if in_rush else REACH_RATE)
 	_reach_announced = false
 	_pick_digits()
 	if in_rush:

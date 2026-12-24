@@ -30,6 +30,10 @@ var _pachinko_before: Array[int] = [0, 0, 0]
 @onready var _answer_panel: Control = %AnswerPanel
 
 
+func _ready() -> void:
+	%Pachinko.foretold.connect(%ForetellGlow.play)
+
+
 func start(prompts: Array) -> void:
 	session = GameSession.new(prompts)
 	session.key_accepted.connect(_on_key_accepted)

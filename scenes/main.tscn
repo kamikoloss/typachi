@@ -3,6 +3,7 @@
 [ext_resource type="Theme" path="res://theme.tres" id="theme"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="main"]
 [ext_resource type="Script" path="res://scripts/game_screen.gd" id="game"]
+[ext_resource type="Script" path="res://scripts/foretell_glow.gd" id="glow"]
 [ext_resource type="PackedScene" path="res://scenes/pachinko.tscn" id="pachinko"]
 [ext_resource type="FontVariation" path="res://fonts/bold.tres" id="bold"]
 [ext_resource type="AudioStream" path="res://sounds/key.wav" id="key"]
@@ -442,6 +443,18 @@ offset_right = -12.0
 offset_bottom = 348.0
 grow_horizontal = 0
 grow_vertical = 2
+
+[node name="ForetellGlow" type="Control" parent="Game"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("glow")
 
 [node name="KeySound" type="AudioStreamPlayer" parent="Game"]
 unique_name_in_owner = true
