@@ -1,59 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bwf453jqhhfw0"]
 
-[ext_resource type="Theme" path="res://theme.tres" id="theme"]
-[ext_resource type="Script" path="res://scripts/main.gd" id="main"]
-[ext_resource type="Script" path="res://scripts/game_screen.gd" id="game"]
-[ext_resource type="Script" path="res://scripts/foretell_glow.gd" id="glow"]
-[ext_resource type="PackedScene" path="res://scenes/pachinko.tscn" id="pachinko"]
 [ext_resource type="FontVariation" path="res://fonts/bold.tres" id="bold"]
-[ext_resource type="AudioStream" path="res://sounds/key.wav" id="key"]
-[ext_resource type="AudioStream" path="res://sounds/miss.wav" id="miss"]
-[ext_resource type="AudioStream" path="res://sounds/complete.wav" id="complete"]
-[ext_resource type="AudioStream" path="res://sounds/timeout.wav" id="timeout"]
-
-[sub_resource type="StyleBoxFlat" id="panel"]
-content_margin_left = 28.0
-content_margin_top = 22.0
-content_margin_right = 28.0
-content_margin_bottom = 22.0
-bg_color = Color(0.09, 0.11, 0.145, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-
-[sub_resource type="StyleBoxFlat" id="bubble"]
-content_margin_left = 20.0
-content_margin_top = 14.0
-content_margin_right = 20.0
-content_margin_bottom = 14.0
-bg_color = Color(0.17, 0.23, 0.33, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-
-[sub_resource type="StyleBoxFlat" id="bar_bg"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0.17, 0.2, 0.25, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="StyleBoxFlat" id="bar_fill"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+[ext_resource type="AudioStream" uid="uid://dlfi6qcwn3mjj" path="res://sounds/complete.wav" id="complete"]
+[ext_resource type="Script" uid="uid://cn5uepluwvyir" path="res://scripts/game_screen.gd" id="game"]
+[ext_resource type="Script" uid="uid://b0wf3goxtu0k2" path="res://scripts/foretell_glow.gd" id="glow"]
+[ext_resource type="AudioStream" uid="uid://burl2swqpl2ly" path="res://sounds/key.wav" id="key"]
+[ext_resource type="Script" uid="uid://df2vs3ksuvxv8" path="res://scripts/main.gd" id="main"]
+[ext_resource type="AudioStream" uid="uid://dvwojg5ljrb4i" path="res://sounds/miss.wav" id="miss"]
+[ext_resource type="PackedScene" path="res://scenes/pachinko.tscn" id="pachinko"]
+[ext_resource type="Theme" path="res://theme.tres" id="theme"]
+[ext_resource type="AudioStream" uid="uid://b48qj3vkj1ywp" path="res://sounds/timeout.wav" id="timeout"]
 
 [sub_resource type="StyleBoxFlat" id="btn"]
 content_margin_left = 20.0
@@ -88,7 +44,51 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
-[node name="Main" type="Control"]
+[sub_resource type="StyleBoxFlat" id="bubble"]
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
+bg_color = Color(0.17, 0.23, 0.33, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+content_margin_left = 28.0
+content_margin_top = 22.0
+content_margin_right = 28.0
+content_margin_bottom = 22.0
+bg_color = Color(0.09, 0.11, 0.145, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="bar_bg"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.17, 0.2, 0.25, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="bar_fill"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="Main" type="Control" unique_id=2115168481]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -98,7 +98,7 @@ grow_vertical = 2
 theme = ExtResource("theme")
 script = ExtResource("main")
 
-[node name="Title" type="CenterContainer" parent="."]
+[node name="Title" type="CenterContainer" parent="." unique_id=628135545]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -107,76 +107,78 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Box" type="VBoxContainer" parent="Title"]
+[node name="Box" type="VBoxContainer" parent="Title" unique_id=393678837]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Logo" type="Label" parent="Title/Box"]
+[node name="Logo" type="Label" parent="Title/Box" unique_id=39952507]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.37, 0.92, 0.83, 1)
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 88
-theme_override_colors/font_color = Color(0.37, 0.92, 0.83, 1)
-horizontal_alignment = 1
 text = "typachi"
+horizontal_alignment = 1
 
-[node name="Lead" type="Label" parent="Title/Box"]
+[node name="Lead" type="Label" parent="Title/Box" unique_id=1363556821]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
+text = "あなたは LLM に成り代わったスパイ。
+質問にすばやく正確に答え、正体を隠し通せ。"
 horizontal_alignment = 1
-text = "あなたは LLM に成り代わったスパイ。\n質問にすばやく正確に答え、正体を隠し通せ。"
 
-[node name="Rules" type="Label" parent="Title/Box"]
+[node name="Rules" type="Label" parent="Title/Box" unique_id=351479983]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 16
 text = "打ち間違いと時間切れで疑惑度が上がり、100% になると正体がバレます。
 9 問答えると次のフェーズに進み、制限時間が短くなります。
-正しく打つたびに、右の妄想パチンコへ玉が 1 つ飛びます。\nプレイ中は Esc でタイトルに戻ります。戻ると最初からです。"
+正しく打つたびに、右の妄想パチンコへ玉が 1 つ飛びます。
+プレイ中は Esc でタイトルに戻ります。戻ると最初からです。"
+horizontal_alignment = 1
 
-[node name="Gap" type="Control" parent="Title/Box"]
+[node name="Gap" type="Control" parent="Title/Box" unique_id=1362778053]
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 
-[node name="Buttons" type="VBoxContainer" parent="Title/Box"]
+[node name="Buttons" type="VBoxContainer" parent="Title/Box" unique_id=1079419611]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/separation = 12
 
-[node name="MixedButton" type="Button" parent="Title/Box/Buttons"]
+[node name="MixedButton" type="Button" parent="Title/Box/Buttons" unique_id=945347446]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("btn")
-theme_override_styles/hover = SubResource("btn_hover")
 theme_override_styles/pressed = SubResource("btn_hover")
+theme_override_styles/hover = SubResource("btn_hover")
 theme_override_styles/focus = SubResource("btn_focus")
 text = "日本語 + English"
 
-[node name="JapaneseButton" type="Button" parent="Title/Box/Buttons"]
+[node name="JapaneseButton" type="Button" parent="Title/Box/Buttons" unique_id=310612194]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("btn")
-theme_override_styles/hover = SubResource("btn_hover")
 theme_override_styles/pressed = SubResource("btn_hover")
+theme_override_styles/hover = SubResource("btn_hover")
 theme_override_styles/focus = SubResource("btn_focus")
 text = "日本語のみ"
 
-[node name="EnglishButton" type="Button" parent="Title/Box/Buttons"]
+[node name="EnglishButton" type="Button" parent="Title/Box/Buttons" unique_id=2112292507]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("btn")
-theme_override_styles/hover = SubResource("btn_hover")
 theme_override_styles/pressed = SubResource("btn_hover")
+theme_override_styles/hover = SubResource("btn_hover")
 theme_override_styles/focus = SubResource("btn_focus")
 text = "English only"
 
-[node name="Game" type="Control" parent="."]
+[node name="Game" type="Control" parent="." unique_id=1115031690]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -187,7 +189,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("game")
 
-[node name="Content" type="MarginContainer" parent="Game"]
+[node name="Content" type="MarginContainer" parent="Game" unique_id=431655806]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -201,127 +203,127 @@ theme_override_constants/margin_top = 24
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 24
 
-[node name="Box" type="VBoxContainer" parent="Game/Content"]
+[node name="Box" type="VBoxContainer" parent="Game/Content" unique_id=1794274212]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Header" type="HBoxContainer" parent="Game/Content/Box"]
+[node name="Header" type="HBoxContainer" parent="Game/Content/Box" unique_id=537067196]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="ModelName" type="Label" parent="Game/Content/Box/Header"]
+[node name="ModelName" type="Label" parent="Game/Content/Box/Header" unique_id=819289847]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.37, 0.92, 0.83, 1)
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(0.37, 0.92, 0.83, 1)
 text = "typachi-1"
 
-[node name="Spacer" type="Control" parent="Game/Content/Box/Header"]
+[node name="Spacer" type="Control" parent="Game/Content/Box/Header" unique_id=296886135]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="PhaseCaption" type="Label" parent="Game/Content/Box/Header"]
+[node name="PhaseCaption" type="Label" parent="Game/Content/Box/Header" unique_id=1136168176]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
+theme_override_font_sizes/font_size = 16
 text = "フェーズ"
 
-[node name="PhaseValue" type="Label" parent="Game/Content/Box/Header"]
+[node name="PhaseValue" type="Label" parent="Game/Content/Box/Header" unique_id=292934752]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 24
 text = "1"
 
-[node name="ProgressCaption" type="Label" parent="Game/Content/Box/Header"]
+[node name="ProgressCaption" type="Label" parent="Game/Content/Box/Header" unique_id=1034048193]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
+theme_override_font_sizes/font_size = 16
 text = "質問"
 
-[node name="ProgressValue" type="Label" parent="Game/Content/Box/Header"]
+[node name="ProgressValue" type="Label" parent="Game/Content/Box/Header" unique_id=753314265]
 unique_name_in_owner = true
-layout_mode = 2
 custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 24
 text = "0"
 
-[node name="ScoreCaption" type="Label" parent="Game/Content/Box/Header"]
+[node name="ScoreCaption" type="Label" parent="Game/Content/Box/Header" unique_id=48457062]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
+theme_override_font_sizes/font_size = 16
 text = "スコア"
 
-[node name="ScoreValue" type="Label" parent="Game/Content/Box/Header"]
+[node name="ScoreValue" type="Label" parent="Game/Content/Box/Header" unique_id=746741916]
 unique_name_in_owner = true
-layout_mode = 2
 custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 24
 text = "0"
 
-[node name="ComboCaption" type="Label" parent="Game/Content/Box/Header"]
+[node name="ComboCaption" type="Label" parent="Game/Content/Box/Header" unique_id=1965244482]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
+theme_override_font_sizes/font_size = 16
 text = "コンボ"
 
-[node name="ComboValue" type="Label" parent="Game/Content/Box/Header"]
+[node name="ComboValue" type="Label" parent="Game/Content/Box/Header" unique_id=1755167630]
 unique_name_in_owner = true
-layout_mode = 2
 custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 24
 text = "0"
 
-[node name="Body" type="HBoxContainer" parent="Game/Content/Box"]
+[node name="Body" type="HBoxContainer" parent="Game/Content/Box" unique_id=1376109157]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 28
 
-[node name="Chat" type="VBoxContainer" parent="Game/Content/Box/Body"]
+[node name="Chat" type="VBoxContainer" parent="Game/Content/Box/Body" unique_id=600994704]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 24
 
-[node name="UserBubble" type="PanelContainer" parent="Game/Content/Box/Body/Chat"]
+[node name="UserBubble" type="PanelContainer" parent="Game/Content/Box/Body/Chat" unique_id=1482306459]
 layout_mode = 2
 size_flags_horizontal = 8
 theme_override_styles/panel = SubResource("bubble")
 
-[node name="UserText" type="Label" parent="Game/Content/Box/Body/Chat/UserBubble"]
+[node name="UserText" type="Label" parent="Game/Content/Box/Body/Chat/UserBubble" unique_id=1541159432]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 21
 text = "質問"
 
-[node name="AnswerPanel" type="PanelContainer" parent="Game/Content/Box/Body/Chat"]
+[node name="AnswerPanel" type="PanelContainer" parent="Game/Content/Box/Body/Chat" unique_id=1458909938]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("panel")
 
-[node name="Box" type="VBoxContainer" parent="Game/Content/Box/Body/Chat/AnswerPanel"]
+[node name="Box" type="VBoxContainer" parent="Game/Content/Box/Body/Chat/AnswerPanel" unique_id=696620040]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="StatusText" type="Label" parent="Game/Content/Box/Body/Chat/AnswerPanel/Box"]
+[node name="StatusText" type="Label" parent="Game/Content/Box/Body/Chat/AnswerPanel/Box" unique_id=32584669]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "考え中…"
 
-[node name="AnswerText" type="Label" parent="Game/Content/Box/Body/Chat/AnswerPanel/Box"]
+[node name="AnswerText" type="Label" parent="Game/Content/Box/Body/Chat/AnswerPanel/Box" unique_id=2053719779]
 unique_name_in_owner = true
-layout_mode = 2
 custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 26
-autowrap_mode = 3
 text = "回答"
+autowrap_mode = 3
 
-[node name="KanaText" type="RichTextLabel" parent="Game/Content/Box/Body/Chat/AnswerPanel/Box"]
+[node name="KanaText" type="RichTextLabel" parent="Game/Content/Box/Body/Chat/AnswerPanel/Box" unique_id=1056424885]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
@@ -330,7 +332,7 @@ theme_override_font_sizes/normal_font_size = 20
 fit_content = true
 scroll_active = false
 
-[node name="RomajiText" type="RichTextLabel" parent="Game/Content/Box/Body/Chat/AnswerPanel/Box"]
+[node name="RomajiText" type="RichTextLabel" parent="Game/Content/Box/Body/Chat/AnswerPanel/Box" unique_id=1358654764]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
@@ -339,111 +341,109 @@ theme_override_font_sizes/normal_font_size = 26
 fit_content = true
 scroll_active = false
 
-[node name="TimeRow" type="HBoxContainer" parent="Game/Content/Box/Body/Chat"]
+[node name="TimeRow" type="HBoxContainer" parent="Game/Content/Box/Body/Chat" unique_id=1518160166]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="TimeBar" type="ProgressBar" parent="Game/Content/Box/Body/Chat/TimeRow"]
+[node name="TimeBar" type="ProgressBar" parent="Game/Content/Box/Body/Chat/TimeRow" unique_id=72025770]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
 theme_override_styles/background = SubResource("bar_bg")
 theme_override_styles/fill = SubResource("bar_fill")
 max_value = 1.0
 step = 0.001
 show_percentage = false
-size_flags_horizontal = 3
-size_flags_vertical = 4
 
-[node name="TimeValue" type="Label" parent="Game/Content/Box/Body/Chat/TimeRow"]
+[node name="TimeValue" type="Label" parent="Game/Content/Box/Body/Chat/TimeRow" unique_id=1166128403]
 unique_name_in_owner = true
-layout_mode = 2
 custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
 theme_override_font_sizes/font_size = 18
-horizontal_alignment = 2
 text = "0.0 秒"
+horizontal_alignment = 2
 
-[node name="Status" type="PanelContainer" parent="Game/Content/Box/Body/Chat"]
+[node name="Status" type="PanelContainer" parent="Game/Content/Box/Body/Chat" unique_id=1704591669]
 layout_mode = 2
 theme_override_styles/panel = SubResource("panel")
 
-[node name="Box" type="HBoxContainer" parent="Game/Content/Box/Body/Chat/Status"]
+[node name="Box" type="HBoxContainer" parent="Game/Content/Box/Body/Chat/Status" unique_id=2105394761]
 layout_mode = 2
 theme_override_constants/separation = 32
 
-[node name="Suspicion" type="VBoxContainer" parent="Game/Content/Box/Body/Chat/Status/Box"]
+[node name="Suspicion" type="VBoxContainer" parent="Game/Content/Box/Body/Chat/Status/Box" unique_id=196291985]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="Row" type="HBoxContainer" parent="Game/Content/Box/Body/Chat/Status/Box/Suspicion"]
+[node name="Row" type="HBoxContainer" parent="Game/Content/Box/Body/Chat/Status/Box/Suspicion" unique_id=1244863603]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="SuspicionCaption" type="Label" parent="Game/Content/Box/Body/Chat/Status/Box/Suspicion/Row"]
+[node name="SuspicionCaption" type="Label" parent="Game/Content/Box/Body/Chat/Status/Box/Suspicion/Row" unique_id=925254794]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
+theme_override_font_sizes/font_size = 16
 text = "疑惑度"
 
-[node name="SuspicionValue" type="Label" parent="Game/Content/Box/Body/Chat/Status/Box/Suspicion/Row"]
+[node name="SuspicionValue" type="Label" parent="Game/Content/Box/Body/Chat/Status/Box/Suspicion/Row" unique_id=234652382]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 28
 text = "0 %"
 
-[node name="SuspicionBar" type="ProgressBar" parent="Game/Content/Box/Body/Chat/Status/Box/Suspicion"]
+[node name="SuspicionBar" type="ProgressBar" parent="Game/Content/Box/Body/Chat/Status/Box/Suspicion" unique_id=1998463176]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 theme_override_styles/background = SubResource("bar_bg")
 theme_override_styles/fill = SubResource("bar_fill")
-max_value = 100.0
 step = 0.001
 show_percentage = false
 
-[node name="SuspicionComment" type="Label" parent="Game/Content/Box/Body/Chat/Status/Box/Suspicion"]
+[node name="SuspicionComment" type="Label" parent="Game/Content/Box/Body/Chat/Status/Box/Suspicion" unique_id=583213938]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = ""
 
-[node name="Speed" type="VBoxContainer" parent="Game/Content/Box/Body/Chat/Status/Box"]
+[node name="Speed" type="VBoxContainer" parent="Game/Content/Box/Body/Chat/Status/Box" unique_id=243776457]
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 
-[node name="SpeedCaption" type="Label" parent="Game/Content/Box/Body/Chat/Status/Box/Speed"]
+[node name="SpeedCaption" type="Label" parent="Game/Content/Box/Body/Chat/Status/Box/Speed" unique_id=792329644]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
+theme_override_font_sizes/font_size = 16
 text = "生成速度"
 
-[node name="SpeedValue" type="Label" parent="Game/Content/Box/Body/Chat/Status/Box/Speed"]
+[node name="SpeedValue" type="Label" parent="Game/Content/Box/Body/Chat/Status/Box/Speed" unique_id=175307304]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 22
 text = "0"
 
-[node name="Accuracy" type="VBoxContainer" parent="Game/Content/Box/Body/Chat/Status/Box"]
+[node name="Accuracy" type="VBoxContainer" parent="Game/Content/Box/Body/Chat/Status/Box" unique_id=1775973326]
 custom_minimum_size = Vector2(72, 0)
 layout_mode = 2
 
-[node name="AccuracyCaption" type="Label" parent="Game/Content/Box/Body/Chat/Status/Box/Accuracy"]
+[node name="AccuracyCaption" type="Label" parent="Game/Content/Box/Body/Chat/Status/Box/Accuracy" unique_id=1136563473]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
+theme_override_font_sizes/font_size = 16
 text = "正確率"
 
-[node name="AccuracyValue" type="Label" parent="Game/Content/Box/Body/Chat/Status/Box/Accuracy"]
+[node name="AccuracyValue" type="Label" parent="Game/Content/Box/Body/Chat/Status/Box/Accuracy" unique_id=647057040]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 22
 text = "0"
 
-[node name="Pachinko" parent="Game" instance=ExtResource("pachinko")]
+[node name="Pachinko" parent="Game" unique_id=687583394 instance=ExtResource("pachinko")]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 6
@@ -458,7 +458,7 @@ offset_bottom = 348.0
 grow_horizontal = 0
 grow_vertical = 2
 
-[node name="ForetellGlow" type="Control" parent="Game"]
+[node name="ForetellGlow" type="Control" parent="Game" unique_id=975733827]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -470,28 +470,28 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("glow")
 
-[node name="KeySound" type="AudioStreamPlayer" parent="Game"]
+[node name="KeySound" type="AudioStreamPlayer" parent="Game" unique_id=238964671]
 unique_name_in_owner = true
 stream = ExtResource("key")
 volume_db = -8.0
 max_polyphony = 4
 
-[node name="MissSound" type="AudioStreamPlayer" parent="Game"]
+[node name="MissSound" type="AudioStreamPlayer" parent="Game" unique_id=1104953763]
 unique_name_in_owner = true
 stream = ExtResource("miss")
 volume_db = -10.0
 
-[node name="CompleteSound" type="AudioStreamPlayer" parent="Game"]
+[node name="CompleteSound" type="AudioStreamPlayer" parent="Game" unique_id=898694259]
 unique_name_in_owner = true
 stream = ExtResource("complete")
 volume_db = -6.0
 
-[node name="TimeoutSound" type="AudioStreamPlayer" parent="Game"]
+[node name="TimeoutSound" type="AudioStreamPlayer" parent="Game" unique_id=797482488]
 unique_name_in_owner = true
 stream = ExtResource("timeout")
 volume_db = -6.0
 
-[node name="Result" type="CenterContainer" parent="."]
+[node name="Result" type="CenterContainer" parent="." unique_id=1957679346]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -501,182 +501,182 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Box" type="VBoxContainer" parent="Result"]
+[node name="Box" type="VBoxContainer" parent="Result" unique_id=695810821]
 layout_mode = 2
 theme_override_constants/separation = 18
 
-[node name="ResultHeading" type="Label" parent="Result/Box"]
+[node name="ResultHeading" type="Label" parent="Result/Box" unique_id=751333162]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(0.984, 0.443, 0.522, 1)
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 60
-horizontal_alignment = 1
-theme_override_colors/font_color = Color(0.984, 0.443, 0.522, 1)
 text = "正体がバレた!"
+horizontal_alignment = 1
 
-[node name="RankLabel" type="Label" parent="Result/Box"]
+[node name="RankLabel" type="Label" parent="Result/Box" unique_id=468608273]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
-horizontal_alignment = 1
 text = "評価"
+horizontal_alignment = 1
 
-[node name="Stats" type="GridContainer" parent="Result/Box"]
+[node name="Stats" type="GridContainer" parent="Result/Box" unique_id=1492972129]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/h_separation = 48
 theme_override_constants/v_separation = 8
 columns = 2
 
-[node name="ScoreCaption" type="Label" parent="Result/Box/Stats"]
+[node name="ScoreCaption" type="Label" parent="Result/Box/Stats" unique_id=326636558]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
+theme_override_font_sizes/font_size = 20
 text = "スコア"
 
-[node name="ResultScoreValue" type="Label" parent="Result/Box/Stats"]
+[node name="ResultScoreValue" type="Label" parent="Result/Box/Stats" unique_id=245210448]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 24
-horizontal_alignment = 2
 text = "0"
+horizontal_alignment = 2
 
-[node name="PhaseCaption" type="Label" parent="Result/Box/Stats"]
+[node name="PhaseCaption" type="Label" parent="Result/Box/Stats" unique_id=1096606362]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
+theme_override_font_sizes/font_size = 20
 text = "到達フェーズ"
 
-[node name="ResultPhaseValue" type="Label" parent="Result/Box/Stats"]
+[node name="ResultPhaseValue" type="Label" parent="Result/Box/Stats" unique_id=2039075314]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 24
-horizontal_alignment = 2
 text = "1"
+horizontal_alignment = 2
 
-[node name="AnswersCaption" type="Label" parent="Result/Box/Stats"]
+[node name="AnswersCaption" type="Label" parent="Result/Box/Stats" unique_id=795404375]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
+theme_override_font_sizes/font_size = 20
 text = "答えた質問"
 
-[node name="ResultAnswersValue" type="Label" parent="Result/Box/Stats"]
+[node name="ResultAnswersValue" type="Label" parent="Result/Box/Stats" unique_id=2061876429]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 24
-horizontal_alignment = 2
 text = "0"
+horizontal_alignment = 2
 
-[node name="SpeedCaption" type="Label" parent="Result/Box/Stats"]
+[node name="SpeedCaption" type="Label" parent="Result/Box/Stats" unique_id=1959241553]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
+theme_override_font_sizes/font_size = 20
 text = "速度"
 
-[node name="ResultSpeedValue" type="Label" parent="Result/Box/Stats"]
+[node name="ResultSpeedValue" type="Label" parent="Result/Box/Stats" unique_id=47269959]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 24
-horizontal_alignment = 2
 text = "0"
+horizontal_alignment = 2
 
-[node name="AccuracyCaption" type="Label" parent="Result/Box/Stats"]
+[node name="AccuracyCaption" type="Label" parent="Result/Box/Stats" unique_id=1874995718]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
+theme_override_font_sizes/font_size = 20
 text = "正確率"
 
-[node name="ResultAccuracyValue" type="Label" parent="Result/Box/Stats"]
+[node name="ResultAccuracyValue" type="Label" parent="Result/Box/Stats" unique_id=1632414468]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 24
-horizontal_alignment = 2
 text = "0"
+horizontal_alignment = 2
 
-[node name="MaxComboCaption" type="Label" parent="Result/Box/Stats"]
+[node name="MaxComboCaption" type="Label" parent="Result/Box/Stats" unique_id=1470522055]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
+theme_override_font_sizes/font_size = 20
 text = "最大コンボ"
 
-[node name="ResultMaxComboValue" type="Label" parent="Result/Box/Stats"]
+[node name="ResultMaxComboValue" type="Label" parent="Result/Box/Stats" unique_id=1402384733]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 24
-horizontal_alignment = 2
 text = "0"
+horizontal_alignment = 2
 
-[node name="SpinsCaption" type="Label" parent="Result/Box/Stats"]
+[node name="SpinsCaption" type="Label" parent="Result/Box/Stats" unique_id=1350976428]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
+theme_override_font_sizes/font_size = 20
 text = "パチンコ回転数"
 
-[node name="ResultSpinsValue" type="Label" parent="Result/Box/Stats"]
+[node name="ResultSpinsValue" type="Label" parent="Result/Box/Stats" unique_id=1965184238]
 unique_name_in_owner = true
 layout_mode = 2
-horizontal_alignment = 2
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 24
 text = "0"
+horizontal_alignment = 2
 
-[node name="JackpotsCaption" type="Label" parent="Result/Box/Stats"]
+[node name="JackpotsCaption" type="Label" parent="Result/Box/Stats" unique_id=1563116247]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
+theme_override_font_sizes/font_size = 20
 text = "大当り"
 
-[node name="ResultJackpotsValue" type="Label" parent="Result/Box/Stats"]
+[node name="ResultJackpotsValue" type="Label" parent="Result/Box/Stats" unique_id=1957152552]
 unique_name_in_owner = true
 layout_mode = 2
-horizontal_alignment = 2
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 24
 text = "0"
+horizontal_alignment = 2
 
-[node name="PaidCaption" type="Label" parent="Result/Box/Stats"]
+[node name="PaidCaption" type="Label" parent="Result/Box/Stats" unique_id=2012614097]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.55, 0.61, 0.69, 1)
+theme_override_font_sizes/font_size = 20
 text = "出玉"
 
-[node name="ResultPaidValue" type="Label" parent="Result/Box/Stats"]
+[node name="ResultPaidValue" type="Label" parent="Result/Box/Stats" unique_id=859872405]
 unique_name_in_owner = true
 layout_mode = 2
-horizontal_alignment = 2
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 24
 text = "0"
+horizontal_alignment = 2
 
-[node name="Buttons" type="VBoxContainer" parent="Result/Box"]
+[node name="Buttons" type="VBoxContainer" parent="Result/Box" unique_id=735009788]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/separation = 12
 
-[node name="RetryButton" type="Button" parent="Result/Box/Buttons"]
+[node name="RetryButton" type="Button" parent="Result/Box/Buttons" unique_id=637884826]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("btn")
-theme_override_styles/hover = SubResource("btn_hover")
 theme_override_styles/pressed = SubResource("btn_hover")
+theme_override_styles/hover = SubResource("btn_hover")
 theme_override_styles/focus = SubResource("btn_focus")
 text = "最初からもう一度"
 
-[node name="TitleButton" type="Button" parent="Result/Box/Buttons"]
+[node name="TitleButton" type="Button" parent="Result/Box/Buttons" unique_id=1226939134]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("btn")
-theme_override_styles/hover = SubResource("btn_hover")
 theme_override_styles/pressed = SubResource("btn_hover")
+theme_override_styles/hover = SubResource("btn_hover")
 theme_override_styles/focus = SubResource("btn_focus")
 text = "タイトルへ"
